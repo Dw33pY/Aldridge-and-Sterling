@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth scroll-locked">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aldridge & Sterling LLP — Attorneys at Law</title>
+    <meta name="description" content="Aldridge & Sterling LLP — Over 37 years of uncompromising legal representation with integrity, precision, and an unwavering commitment to justice.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- CRITICAL: Prevent FOUC & overflow flash — class-based lock -->
+    <style>
+        html.scroll-locked, html.scroll-locked body { overflow: hidden !important; }
+        #loader { position:fixed; inset:0; z-index:9999; background:#FAFAF8; display:flex; align-items:center; justify-content:center; flex-direction:column; }
+    </style>
+
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    ivory: '#FAFAF8', stone: '#F0EDE5', ink: '#1A1A2E', navy: '#1B2A4A',
+                    gold: '#C4A265', 'gold-light': '#D4B87A', 'gold-dark': '#A8893E',
+                    muted: '#6B7280', sand: '#E5E0D5',
+                },
+                fontFamily: { display: ['Playfair Display','serif'], body: ['DM Sans','sans-serif'] }
+            }
+        }
+    }
+    </script>
+
+    <style>
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        /* ——— FILM GRAIN ——— */
+        body::after {
+            content:''; position:fixed; inset:0; z-index:100; pointer-events:none; opacity:0.02;
+            background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size:128px 128px;
+        }
+
+        /* ——— LOADER ——— */
+        .loader-logo { opacity:0; transform:translateY(20px); }
+        .loader-line { width:0; height:2px; background:#C4A265; border-radius:2px; margin-top:24px; }
+        .loader-text { opacity:0; margin-top:16px; }
+        #loader.fade-out { opacity:0; visibility:hidden; transition: opacity 0.5s ease, visibility 0.5s ease; }
+
+        /* ——— MARQUEE ——— */
+        @keyframes scroll-marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+        .marquee-track { animation:scroll-marquee 35s linear infinite; }
+        .marquee-track:hover { animation-play-state:paused; }
+        @media(max-width:768px) { .marquee-track { animation-duration:16s; } }
+
+        /* ——— GOLD GRADIENT TEXT ——— */
+        .text-gold-gradient { background:linear-gradient(135deg,#C4A265,#D4B87A,#A8893E); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+        /* ——— SCROLLBAR ——— */
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-track { background:#FAFAF8; }
+        ::-webkit-scrollbar-thumb { background:#E5E0D5; border-radius:3px; }
+        ::-webkit-scrollbar-thumb:hover { background:#C4A265; }
+
+        /* ——— SIDE NAV DOTS ——— */
+        .side-dot { transition:all 0.4s cubic-bezier(0.4,0,0.2,1); }
+
+        /* ——— PRACTICE CARDS ——— */
+        .practice-card { transition:all 0.4s cubic-bezier(0.4,0,0.2,1); }
+        .practice-card:hover { transform:translateY(-8px); box-shadow:0 24px 48px -12px rgba(196,162,101,0.12); }
+        .practice-card:hover .practice-icon-wrap { background:#C4A265; color:white; }
+        .practice-card:hover .practice-arrow { transform:translateX(4px); opacity:1; }
+
+        /* ——— ATTORNEY CARDS ——— */
+        .attorney-card:hover .attorney-overlay { opacity:1; }
+        .attorney-card:hover .attorney-img { transform:scale(1.08); }
+        .attorney-card:hover .attorney-name { color:#C4A265; }
+
+        /* ——— NAV SCROLL STATE ——— */
+        .nav-scrolled { background:rgba(250,250,248,0.92)!important; backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); box-shadow:0 1px 3px rgba(0,0,0,0.04); padding-top:0.75rem!important; padding-bottom:0.75rem!important; }
+
+        /* ——— COUNTER ——— */
+        .counter-value { font-variant-numeric:tabular-nums; }
+
+        /* ——— SELECT ——— */
+        select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 1rem center; }
+
+        /* ——— VERTICAL TEXT ——— */
+        .vertical-text { writing-mode:vertical-lr; text-orientation:mixed; }
+
+        /* ——— TOAST ——— */
+        .toast { transform:translateY(100px); opacity:0; transition:all 0.4s cubic-bezier(0.4,0,0.2,1); }
+        .toast.show { transform:translateY(0); opacity:1; }
+
+        /* ——— SHIMMER LINE ——— */
+        @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+        .shimmer-line { background:linear-gradient(90deg,#E5E0D5 0%,#C4A265 50%,#E5E0D5 100%); background-size:200% 100%; animation:shimmer 3s ease-in-out infinite; }
+
+        /* ——— ELEGANT DIVIDER ——— */
+        .elegant-divider { display:flex; align-items:center; gap:16px; }
+        .elegant-divider::before, .elegant-divider::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,#E5E0D5,transparent); }
+
+        /* ——— BUTTON SHINE ——— */
+        .btn-shine { position:relative; overflow:hidden; }
+        .btn-shine::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent); transition:left 0.5s ease; }
+        .btn-shine:hover::after { left:100%; }
+
+        /* ——— FORM FOCUS ——— */
+        input:focus, textarea:focus, select:focus { outline:none; border-color:#C4A265!important; box-shadow:0 0 0 3px rgba(196,162,101,0.12); }
+
+        /* ——— HAMBURGER ——— */
+        .hamburger-line { display:block; width:24px; height:2px; background:#1A1A2E; border-radius:2px; transition:all 0.4s cubic-bezier(0.4,0,0.2,1); transform-origin:center; }
+        .hamburger-line:nth-child(1) { width:24px; }
+        .hamburger-line:nth-child(2) { width:16px; margin-left:auto; }
+        .hamburger-line:nth-child(3) { width:20px; margin-left:auto; }
+        .hamburger:hover .hamburger-line { background:#C4A265; }
+        .hamburger:hover .hamburger-line:nth-child(2),
+        .hamburger:hover .hamburger-line:nth-child(3) { width:24px; margin-left:0; }
+        .hamburger.active .hamburger-line { background:#FAFAF8; }
+        .hamburger.active .hamburger-line:nth-child(1) { transform:translateY(8px) rotate(45deg); }
+        .hamburger.active .hamburger-line:nth-child(2) { opacity:0; width:0; }
+        .hamburger.active .hamburger-line:nth-child(3) { transform:translateY(-8px) rotate(-45deg); width:24px; margin-left:0; }
+
+        /* ——— MOBILE MENU ——— */
+        .mobile-menu-overlay {
+            position:fixed; inset:0; z-index:45;
+            background:linear-gradient(135deg, #1B2A4A 0%, #1A1A2E 100%);
+            clip-path:circle(0% at calc(100% - 40px) 40px);
+            transition:clip-path 0.7s cubic-bezier(0.65,0,0.35,1);
+            display:flex; align-items:center; justify-content:center;
+            overflow-y:auto;
+        }
+        .mobile-menu-overlay.open { clip-path:circle(150% at calc(100% - 40px) 40px); }
+        .mobile-menu-item { opacity:0; transform:translateX(40px); transition: opacity 0.4s ease, transform 0.4s ease; }
+        .mobile-menu-overlay.open .mobile-menu-item { opacity:1; transform:translateX(0); }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(1) { transition-delay:0.25s; }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(2) { transition-delay:0.3s; }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(3) { transition-delay:0.35s; }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(4) { transition-delay:0.4s; }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(5) { transition-delay:0.45s; }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(6) { transition-delay:0.5s; }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(7) { transition-delay:0.55s; }
+        .mobile-menu-overlay.open .mobile-menu-item:nth-child(8) { transition-delay:0.6s; }
+
+        /* ——— MOBILE CLOSE BUTTON ——— */
+        .menu-close-btn {
+            position:absolute; top:24px; right:24px; z-index:10;
+            width:52px; height:52px; border-radius:50%;
+            border:1.5px solid rgba(250,250,248,0.15);
+            background:rgba(250,250,248,0.05);
+            backdrop-filter:blur(8px);
+            display:flex; align-items:center; justify-content:center;
+            cursor:pointer;
+            transition:all 0.3s ease;
+        }
+        .menu-close-btn:hover { border-color:#C4A265; background:rgba(196,162,101,0.1); }
+        .menu-close-btn:hover .close-icon { transform:rotate(90deg); }
+        .close-icon { transition:transform 0.4s cubic-bezier(0.4,0,0.2,1); }
+
+        /* ——— SCROLL INDICATOR ——— */
+        @keyframes scroll-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+        .scroll-indicator { animation:scroll-bounce 2s ease-in-out infinite; }
+
+        /* ——— BACK TO TOP ——— */
+        .back-to-top { opacity:0; visibility:hidden; transform:translateY(20px); transition:all 0.3s ease; }
+        .back-to-top.visible { opacity:1; visibility:visible; transform:translateY(0); }
+
+        /* ——— DW33pY SIGNATURE ——— */
+        @keyframes signature-glow { 0%,100%{text-shadow:0 0 0 transparent} 50%{text-shadow:0 0 8px rgba(196,162,101,0.15)} }
+        .dw33py-sig:hover { animation:signature-glow 2s ease-in-out infinite; }
+    </style>
+</head>
+
+<body class="bg-ivory text-ink font-body antialiased">
+
+    <!-- ========== LOADER ========== -->
+    <div id="loader">
+        <div class="loader-logo flex items-center gap-2.5">
+            <div class="w-12 h-12 rounded bg-navy flex items-center justify-center">
+                <span class="iconify text-gold text-2xl" data-icon="lucide:scale"></span>
+            </div>
+            <div class="leading-none">
+                <span class="font-display text-2xl font-bold text-ink">Aldridge</span><span class="font-display text-2xl font-bold text-gold">&</span><span class="font-display text-2xl font-bold text-ink">Sterling</span>
+            </div>
+        </div>
+        <div class="loader-line w-32"></div>
+        <div class="loader-text text-muted text-xs tracking-[.3em] uppercase font-medium">Attorneys at Law</div>
+    </div>
+
+    <!-- ========== SIDE NAV DOTS ========== -->
+    <nav id="side-nav" class="fixed right-6 top-1/2 -translate-y-1/2 z-30 hidden lg:flex flex-col items-center gap-3">
+        <a href="#hero" class="side-dot w-1.5 h-8 rounded-full bg-gold" data-section="hero" aria-label="Home"></a>
+        <a href="#practice" class="side-dot w-1.5 h-1.5 rounded-full bg-sand hover:bg-gold/50 transition" data-section="practice" aria-label="Practice"></a>
+        <a href="#about" class="side-dot w-1.5 h-1.5 rounded-full bg-sand hover:bg-gold/50 transition" data-section="about" aria-label="About"></a>
+        <a href="#attorneys" class="side-dot w-1.5 h-1.5 rounded-full bg-sand hover:bg-gold/50 transition" data-section="attorneys" aria-label="Attorneys"></a>
+        <a href="#results" class="side-dot w-1.5 h-1.5 rounded-full bg-sand hover:bg-gold/50 transition" data-section="results" aria-label="Results"></a>
+        <a href="#testimonials" class="side-dot w-1.5 h-1.5 rounded-full bg-sand hover:bg-gold/50 transition" data-section="testimonials" aria-label="Testimonials"></a>
+        <a href="#contact" class="side-dot w-1.5 h-1.5 rounded-full bg-sand hover:bg-gold/50 transition" data-section="contact" aria-label="Contact"></a>
+    </nav>
+
+    <!-- ========== NAVIGATION ========== -->
+    <nav id="navbar" class="fixed top-0 w-full z-40 transition-all duration-300 py-5 px-6">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded bg-navy flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                    <span class="iconify text-gold text-lg" data-icon="lucide:scale"></span>
+                </div>
+                <div class="leading-none">
+                    <span class="font-display text-lg font-bold text-ink">Aldridge</span><span class="font-display text-lg font-bold text-gold group-hover:text-gold-light transition-colors">&</span><span class="font-display text-lg font-bold text-ink">Sterling</span>
+                    <div class="text-[9px] tracking-[.3em] uppercase text-muted font-medium hidden sm:block">Attorneys at Law</div>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-8">
+                <a href="#practice" class="text-muted hover:text-ink transition-colors text-[13px] font-medium tracking-widest uppercase">Practice</a>
+                <a href="#about" class="text-muted hover:text-ink transition-colors text-[13px] font-medium tracking-widest uppercase">About</a>
+                <a href="#attorneys" class="text-muted hover:text-ink transition-colors text-[13px] font-medium tracking-widest uppercase">Attorneys</a>
+                <a href="#results" class="text-muted hover:text-ink transition-colors text-[13px] font-medium tracking-widest uppercase">Results</a>
+                <a href="#testimonials" class="text-muted hover:text-ink transition-colors text-[13px] font-medium tracking-widest uppercase">Testimonials</a>
+                <a href="#contact" class="text-muted hover:text-ink transition-colors text-[13px] font-medium tracking-widest uppercase">Contact</a>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-6">
+                <a href="tel:+18005551234" class="flex items-center gap-2 text-muted hover:text-ink transition-colors text-sm">
+                    <span class="iconify text-gold" data-icon="lucide:phone"></span>(800) 555-1234
+                </a>
+                <a href="#contact" class="btn-shine bg-navy hover:bg-ink text-ivory font-semibold px-6 py-2.5 rounded-lg text-sm transition-all duration-200 hover:shadow-lg hover:shadow-navy/10 inline-flex items-center gap-2">
+                    Free Consultation <span class="iconify text-gold" data-icon="lucide:arrow-right"></span>
+                </a>
+            </div>
+
+            <!-- CREATIVE HAMBURGER -->
+            <button id="menu-btn" class="hamburger lg:hidden flex flex-col items-end justify-center gap-[6px] p-3 -mr-3 relative z-50" onclick="toggleMenu()" aria-label="Toggle menu">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========== FULL-SCREEN MOBILE MENU ========== -->
+    <div id="mobile-menu" class="mobile-menu-overlay">
+        <!-- DEDICATED CLOSE BUTTON -->
+        <button class="menu-close-btn" onclick="toggleMenu()" aria-label="Close menu">
+            <span class="iconify close-icon text-ivory text-xl" data-icon="lucide:x"></span>
+        </button>
+
+        <!-- Decorative background elements -->
+        <div class="absolute top-20 right-12 font-display text-[12rem] lg:text-[20rem] font-bold text-ivory/[.02] leading-none select-none pointer-events-none">&</div>
+        <div class="absolute bottom-12 left-8 vertical-text text-ivory/[.06] text-[10px] tracking-[.5em] uppercase font-medium select-none pointer-events-none">Aldridge & Sterling LLP</div>
+        <div class="absolute left-8 top-1/4 bottom-1/4 w-px bg-gold/20 hidden sm:block"></div>
+
+        <div class="w-full max-w-lg px-8 sm:px-12">
+            <div class="mb-12">
+                <span class="text-gold text-[10px] font-semibold tracking-[.3em] uppercase mobile-menu-item">Navigation</span>
+            </div>
+            <nav class="flex flex-col gap-2">
+                <a href="#hero" onclick="toggleMenu()" class="mobile-menu-item group flex items-center gap-4 py-3 border-b border-ivory/5">
+                    <span class="text-gold/40 font-display text-sm font-bold w-6">01</span>
+                    <span class="font-display text-3xl sm:text-4xl font-bold text-ivory group-hover:text-gold transition-colors duration-300">Home</span>
+                </a>
+                <a href="#practice" onclick="toggleMenu()" class="mobile-menu-item group flex items-center gap-4 py-3 border-b border-ivory/5">
+                    <span class="text-gold/40 font-display text-sm font-bold w-6">02</span>
+                    <span class="font-display text-3xl sm:text-4xl font-bold text-ivory group-hover:text-gold transition-colors duration-300">Practice</span>
+                </a>
+                <a href="#about" onclick="toggleMenu()" class="mobile-menu-item group flex items-center gap-4 py-3 border-b border-ivory/5">
+                    <span class="text-gold/40 font-display text-sm font-bold w-6">03</span>
+                    <span class="font-display text-3xl sm:text-4xl font-bold text-ivory group-hover:text-gold transition-colors duration-300">About</span>
+                </a>
+                <a href="#attorneys" onclick="toggleMenu()" class="mobile-menu-item group flex items-center gap-4 py-3 border-b border-ivory/5">
+                    <span class="text-gold/40 font-display text-sm font-bold w-6">04</span>
+                    <span class="font-display text-3xl sm:text-4xl font-bold text-ivory group-hover:text-gold transition-colors duration-300">Attorneys</span>
+                </a>
+                <a href="#results" onclick="toggleMenu()" class="mobile-menu-item group flex items-center gap-4 py-3 border-b border-ivory/5">
+                    <span class="text-gold/40 font-display text-sm font-bold w-6">05</span>
+                    <span class="font-display text-3xl sm:text-4xl font-bold text-ivory group-hover:text-gold transition-colors duration-300">Results</span>
+                </a>
+                <a href="#contact" onclick="toggleMenu()" class="mobile-menu-item group flex items-center gap-4 py-3">
+                    <span class="text-gold/40 font-display text-sm font-bold w-6">06</span>
+                    <span class="font-display text-3xl sm:text-4xl font-bold text-ivory group-hover:text-gold transition-colors duration-300">Contact</span>
+                </a>
+            </nav>
+            <div class="mt-12 pt-8 border-t border-ivory/10 mobile-menu-item">
+                <a href="tel:+18005551234" class="flex items-center gap-2 text-ivory/50 hover:text-gold transition-colors text-sm mb-4">
+                    <span class="iconify text-gold" data-icon="lucide:phone"></span>(800) 555-1234
+                </a>
+                <a href="#contact" onclick="toggleMenu()" class="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-navy font-semibold px-6 py-3 rounded-lg text-sm transition-all duration-200">
+                    Free Consultation <span class="iconify" data-icon="lucide:arrow-right"></span>
+                </a>
+                <div class="flex gap-4 mt-6">
+                    <a href="#" class="text-ivory/30 hover:text-gold transition-colors"><span class="iconify text-xl" data-icon="lucide:linkedin"></span></a>
+                    <a href="#" class="text-ivory/30 hover:text-gold transition-colors"><span class="iconify text-xl" data-icon="lucide:twitter"></span></a>
+                    <a href="#" class="text-ivory/30 hover:text-gold transition-colors"><span class="iconify text-xl" data-icon="lucide:facebook"></span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== HERO ========== -->
+    <section id="hero" class="min-h-screen relative flex items-center pt-28 pb-16 lg:pt-20 lg:pb-20">
+        <div class="absolute left-6 lg:left-16 top-1/4 bottom-1/4 w-px bg-sand hidden lg:block">
+            <div class="vertical-text absolute top-0 left-1/2 -translate-x-1/2 -translate-y-8 text-[10px] text-muted tracking-[.35em] uppercase font-medium hero-accent-line" style="opacity:0">Est. 1987</div>
+        </div>
+        <div class="absolute top-32 right-12 w-24 h-24 border-t-2 border-r-2 border-gold/20 rounded-tr-2xl hidden xl:block hero-corner" style="opacity:0"></div>
+
+        <div class="max-w-7xl mx-auto px-6 w-full">
+            <div class="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                <div class="lg:col-span-7 xl:col-span-6">
+                    <div class="hero-label" style="opacity:0;transform:translateY(20px)">
+                        <span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-8">
+                            <span class="w-8 h-px bg-gold"></span> Trusted Legal Counsel
+                        </span>
+                    </div>
+                    <h1 class="font-display font-bold leading-[0.95] tracking-tight mb-8">
+                        <span class="hero-t1 block text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]" style="opacity:0;transform:translateY(60px)">Defending</span>
+                        <span class="hero-t2 block text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem] text-gold-gradient" style="opacity:0;transform:translateY(60px)">Your Rights.</span>
+                        <span class="hero-t3 block text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]" style="opacity:0;transform:translateY(60px)">Securing</span>
+                        <span class="hero-t4 block text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]" style="opacity:0;transform:translateY(60px)">Your Future.</span>
+                    </h1>
+                    <div class="hero-line h-1 bg-gold rounded-full mb-8" style="width:0"></div>
+                    <p class="hero-desc text-muted text-lg md:text-xl max-w-xl mb-10 leading-relaxed" style="opacity:0;transform:translateY(30px)">
+                        For over three decades, Aldridge & Sterling has provided uncompromising legal representation with integrity, precision, and an unwavering commitment to justice.
+                    </p>
+                    <div class="hero-cta flex flex-wrap gap-4" style="opacity:0;transform:translateY(30px)">
+                        <a href="#contact" class="btn-shine bg-navy hover:bg-ink text-ivory font-semibold px-8 py-4 rounded-lg text-sm transition-all duration-200 hover:shadow-lg hover:shadow-navy/10 inline-flex items-center gap-2">
+                            Schedule Consultation <span class="iconify text-gold" data-icon="lucide:arrow-right"></span>
+                        </a>
+                        <a href="#practice" class="border-2 border-sand hover:border-gold text-ink font-semibold px-8 py-4 rounded-lg text-sm transition-all duration-200 inline-flex items-center gap-2">
+                            <span class="iconify text-gold" data-icon="lucide:play-circle"></span> Our Practice
+                        </a>
+                    </div>
+                    <div class="hero-badges flex items-center gap-6 mt-12 pt-8 border-t border-sand" style="opacity:0;transform:translateY(20px)">
+                        <div class="flex items-center gap-2 text-muted text-xs"><span class="iconify text-gold text-base" data-icon="lucide:award"></span> Super Lawyers®</div>
+                        <div class="flex items-center gap-2 text-muted text-xs"><span class="iconify text-gold text-base" data-icon="lucide:shield-check"></span> AV Rated</div>
+                        <div class="flex items-center gap-2 text-muted text-xs"><span class="iconify text-gold text-base" data-icon="lucide:star"></span> 4.9/5 Rating</div>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 xl:col-span-6 hero-img" style="opacity:0;transform:translateX(60px)">
+                    <div class="relative">
+                        <div class="absolute -top-3 -left-3 w-16 h-16 border-t-2 border-l-2 border-gold rounded-tl-xl pointer-events-none z-10"></div>
+                        <div class="absolute -bottom-3 -right-3 w-16 h-16 border-b-2 border-r-2 border-gold rounded-br-xl pointer-events-none z-10"></div>
+                        <img src="https://picsum.photos/seed/grand-courthouse-interior/600/750.jpg" alt="Aldridge & Sterling" class="w-full h-[400px] sm:h-[480px] lg:h-[560px] xl:h-[620px] object-cover rounded-xl shadow-2xl shadow-ink/8">
+                        <div class="absolute -bottom-5 left-4 sm:-bottom-6 sm:-left-6 bg-ivory border border-sand rounded-xl p-4 sm:p-5 shadow-xl shadow-ink/5 z-20">
+                            <div class="flex items-center gap-3 sm:gap-4">
+                                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-navy flex items-center justify-center"><span class="iconify text-gold text-2xl sm:text-3xl" data-icon="lucide:award"></span></div>
+                                <div><div class="text-2xl sm:text-3xl font-display font-bold text-ink">98%</div><div class="text-muted text-xs tracking-wide">Success Rate</div></div>
+                            </div>
+                        </div>
+                        <div class="absolute -top-3 -right-3 bg-gold text-ivory font-display font-bold text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-lg z-20">Since 1987</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 scroll-indicator hero-scroll-indicator" style="opacity:0">
+            <span class="text-muted text-[10px] tracking-[.2em] uppercase font-medium">Scroll</span>
+            <span class="iconify text-gold" data-icon="lucide:chevron-down"></span>
+        </div>
+    </section>
+
+    <!-- ========== MARQUEE ========== -->
+    <div class="bg-navy py-3.5 overflow-hidden relative">
+        <div class="marquee-track flex items-center whitespace-nowrap">
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Corporate Law</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Criminal Defense</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Family Law</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Real Estate</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Personal Injury</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Intellectual Property</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Immigration</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Tax Law</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Estate Planning</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Corporate Law</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Criminal Defense</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Family Law</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Real Estate</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Personal Injury</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Intellectual Property</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Immigration</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Tax Law</span><span class="text-gold/30 mx-2">◆</span>
+            <span class="mx-8 text-ivory/70 font-display font-medium text-sm tracking-wider">Estate Planning</span><span class="text-gold/30 mx-2">◆</span>
+        </div>
+    </div>
+
+    <!-- ========== PRACTICE AREAS ========== -->
+    <section id="practice" class="py-24 lg:py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-14 gap-6">
+                <div class="gs-reveal">
+                    <span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-4"><span class="w-8 h-px bg-gold"></span> What We Do</span>
+                    <h2 class="font-display text-4xl lg:text-5xl font-bold tracking-tight">Practice <span class="text-gold-gradient">Areas</span></h2>
+                </div>
+                <p class="gs-reveal text-muted text-base max-w-md leading-relaxed">Our seasoned attorneys bring decades of specialized experience across a comprehensive range of legal disciplines.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="practice-card md:col-span-2 bg-white border border-sand rounded-2xl p-8 lg:p-10 relative overflow-hidden group cursor-pointer gs-reveal">
+                    <div class="absolute top-0 right-0 w-56 h-56 bg-gold/[.03] rounded-full blur-3xl group-hover:bg-gold/[.07] transition-all duration-500"></div>
+                    <div class="relative">
+                        <div class="practice-icon-wrap w-14 h-14 rounded-xl bg-gold/10 text-gold flex items-center justify-center mb-6 transition-all duration-300"><span class="iconify text-3xl" data-icon="lucide:building-2"></span></div>
+                        <h3 class="font-display text-2xl lg:text-3xl font-bold text-ink mb-3">Corporate Law</h3>
+                        <p class="text-muted leading-relaxed max-w-lg mb-6">From mergers and acquisitions to corporate governance and compliance, we provide strategic counsel that protects your business interests and drives growth.</p>
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
+                            <span class="flex items-center gap-1.5"><span class="iconify text-gold" data-icon="lucide:check-circle-2"></span>M&A Advisory</span>
+                            <span class="flex items-center gap-1.5"><span class="iconify text-gold" data-icon="lucide:check-circle-2"></span>Compliance</span>
+                            <span class="flex items-center gap-1.5"><span class="iconify text-gold" data-icon="lucide:check-circle-2"></span>Governance</span>
+                            <span class="flex items-center gap-1.5"><span class="iconify text-gold" data-icon="lucide:check-circle-2"></span>Startups</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="practice-card bg-white border border-sand rounded-2xl p-8 relative overflow-hidden group cursor-pointer gs-reveal">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gold/[.03] rounded-full blur-3xl group-hover:bg-gold/[.07] transition-all duration-500"></div>
+                    <div class="relative">
+                        <div class="practice-icon-wrap w-14 h-14 rounded-xl bg-gold/10 text-gold flex items-center justify-center mb-5 transition-all duration-300"><span class="iconify text-3xl" data-icon="lucide:shield"></span></div>
+                        <h3 class="font-display text-xl font-bold text-ink mb-2">Criminal Defense</h3>
+                        <p class="text-muted leading-relaxed text-sm mb-4">Vigorous defense strategies protecting your freedom and reputation in federal and state courts.</p>
+                        <span class="inline-flex items-center gap-1 text-gold text-sm font-medium">Learn more <span class="iconify practice-arrow opacity-0 transition-all duration-300" data-icon="lucide:arrow-right"></span></span>
+                    </div>
+                </div>
+                <div class="practice-card bg-white border border-sand rounded-2xl p-8 relative overflow-hidden group cursor-pointer gs-reveal">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gold/[.03] rounded-full blur-3xl group-hover:bg-gold/[.07] transition-all duration-500"></div>
+                    <div class="relative">
+                        <div class="practice-icon-wrap w-14 h-14 rounded-xl bg-gold/10 text-gold flex items-center justify-center mb-5 transition-all duration-300"><span class="iconify text-3xl" data-icon="lucide:heart-handshake"></span></div>
+                        <h3 class="font-display text-xl font-bold text-ink mb-2">Family Law</h3>
+                        <p class="text-muted leading-relaxed text-sm mb-4">Compassionate guidance through divorce, custody, and family disputes with sensitivity and strength.</p>
+                        <span class="inline-flex items-center gap-1 text-gold text-sm font-medium">Learn more <span class="iconify practice-arrow opacity-0 transition-all duration-300" data-icon="lucide:arrow-right"></span></span>
+                    </div>
+                </div>
+                <div class="practice-card bg-white border border-sand rounded-2xl p-8 relative overflow-hidden group cursor-pointer gs-reveal">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gold/[.03] rounded-full blur-3xl group-hover:bg-gold/[.07] transition-all duration-500"></div>
+                    <div class="relative">
+                        <div class="practice-icon-wrap w-14 h-14 rounded-xl bg-gold/10 text-gold flex items-center justify-center mb-5 transition-all duration-300"><span class="iconify text-3xl" data-icon="lucide:landmark"></span></div>
+                        <h3 class="font-display text-xl font-bold text-ink mb-2">Real Estate</h3>
+                        <p class="text-muted leading-relaxed text-sm mb-4">Expert navigation of commercial and residential transactions, zoning, and property disputes.</p>
+                        <span class="inline-flex items-center gap-1 text-gold text-sm font-medium">Learn more <span class="iconify practice-arrow opacity-0 transition-all duration-300" data-icon="lucide:arrow-right"></span></span>
+                    </div>
+                </div>
+                <div class="practice-card bg-white border border-sand rounded-2xl p-8 relative overflow-hidden group cursor-pointer gs-reveal">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gold/[.03] rounded-full blur-3xl group-hover:bg-gold/[.07] transition-all duration-500"></div>
+                    <div class="relative">
+                        <div class="practice-icon-wrap w-14 h-14 rounded-xl bg-gold/10 text-gold flex items-center justify-center mb-5 transition-all duration-300"><span class="iconify text-3xl" data-icon="lucide:hand"></span></div>
+                        <h3 class="font-display text-xl font-bold text-ink mb-2">Personal Injury</h3>
+                        <p class="text-muted leading-relaxed text-sm mb-4">Aggressive advocacy for maximum compensation in injury claims and medical malpractice.</p>
+                        <span class="inline-flex items-center gap-1 text-gold text-sm font-medium">Learn more <span class="iconify practice-arrow opacity-0 transition-all duration-300" data-icon="lucide:arrow-right"></span></span>
+                    </div>
+                </div>
+                <div class="practice-card bg-white border border-sand rounded-2xl p-8 relative overflow-hidden group cursor-pointer gs-reveal">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gold/[.03] rounded-full blur-3xl group-hover:bg-gold/[.07] transition-all duration-500"></div>
+                    <div class="relative">
+                        <div class="practice-icon-wrap w-14 h-14 rounded-xl bg-gold/10 text-gold flex items-center justify-center mb-5 transition-all duration-300"><span class="iconify text-3xl" data-icon="lucide:globe"></span></div>
+                        <h3 class="font-display text-xl font-bold text-ink mb-2">Immigration Law</h3>
+                        <p class="text-muted leading-relaxed text-sm mb-4">Navigating visas, green cards, citizenship, and deportation defense with precision and care.</p>
+                        <span class="inline-flex items-center gap-1 text-gold text-sm font-medium">Learn more <span class="iconify practice-arrow opacity-0 transition-all duration-300" data-icon="lucide:arrow-right"></span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-6"><div class="shimmer-line h-px w-full rounded-full"></div></div>
+
+    <!-- ========== ABOUT ========== -->
+    <section id="about" class="py-24 lg:py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                <div class="gs-reveal relative order-2 lg:order-1">
+                    <div class="pl-4 lg:pl-8">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-gold rounded-full"></div>
+                        <img src="https://picsum.photos/seed/law-library-warm/600/700.jpg" alt="Our Office" class="w-full h-[400px] lg:h-[580px] object-cover rounded-xl shadow-xl shadow-ink/8">
+                    </div>
+                    <div class="absolute -bottom-4 right-4 lg:bottom-8 lg:-right-6 bg-ivory border border-sand rounded-xl p-5 shadow-xl z-10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-lg bg-navy flex items-center justify-center"><span class="iconify text-gold text-xl" data-icon="lucide:trophy"></span></div>
+                            <div><div class="font-display font-bold text-ink text-lg">Top Rated</div><div class="text-muted text-xs">Super Lawyers® 2024</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <div class="gs-reveal"><span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-4"><span class="w-8 h-px bg-gold"></span> Who We Are</span></div>
+                    <h2 class="gs-reveal font-display text-4xl lg:text-5xl font-bold tracking-tight mb-6">A Legacy of <span class="text-gold-gradient">Excellence</span></h2>
+                    <div class="gs-reveal w-16 h-1 bg-gold rounded-full mb-8"></div>
+                    <p class="gs-reveal text-muted text-lg leading-relaxed mb-6">Founded in 1987, Aldridge & Sterling has grown from a two-person practice into one of the region's most respected law firms. Our philosophy is simple: every client deserves fierce, intelligent representation delivered with unwavering integrity.</p>
+                    <p class="gs-reveal text-muted leading-relaxed mb-8">We don't just handle cases — we build strategies. Our attorneys collaborate across disciplines to craft creative legal solutions that protect what matters most to you.</p>
+                    <div class="gs-reveal grid grid-cols-2 gap-x-6 gap-y-5 mb-10">
+                        <div class="flex items-start gap-3"><div class="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0"><span class="iconify text-gold text-lg" data-icon="lucide:integrity-check"></span></div><div><div class="font-semibold text-ink text-sm">Integrity</div><div class="text-muted text-xs mt-0.5">Honest counsel, always</div></div></div>
+                        <div class="flex items-start gap-3"><div class="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0"><span class="iconify text-gold text-lg" data-icon="lucide:target"></span></div><div><div class="font-semibold text-ink text-sm">Precision</div><div class="text-muted text-xs mt-0.5">Every detail matters</div></div></div>
+                        <div class="flex items-start gap-3"><div class="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0"><span class="iconify text-gold text-lg" data-icon="lucide:sword"></span></div><div><div class="font-semibold text-ink text-sm">Tenacity</div><div class="text-muted text-xs mt-0.5">We never back down</div></div></div>
+                        <div class="flex items-start gap-3"><div class="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0"><span class="iconify text-gold text-lg" data-icon="lucide:users"></span></div><div><div class="font-semibold text-ink text-sm">Partnership</div><div class="text-muted text-xs mt-0.5">Your fight is our fight</div></div></div>
+                    </div>
+                    <a href="#attorneys" class="gs-reveal btn-shine inline-flex items-center gap-2 bg-navy hover:bg-ink text-ivory font-semibold px-8 py-4 rounded-lg text-sm transition-all duration-200 hover:shadow-lg hover:shadow-navy/10">Meet Our Team <span class="iconify text-gold" data-icon="lucide:arrow-right"></span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ATTORNEYS ========== -->
+    <section id="attorneys" class="py-24 lg:py-32 bg-stone relative">
+        <div class="absolute top-0 left-0 w-full h-16 bg-ivory" style="clip-path:polygon(0 0,100% 0,100% 50%,0 100%)"></div>
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <div class="gs-reveal"><span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-4"><span class="w-8 h-px bg-gold"></span> Our Team <span class="w-8 h-px bg-gold"></span></span></div>
+                <h2 class="gs-reveal font-display text-4xl lg:text-5xl font-bold tracking-tight mb-4">Meet Our <span class="text-gold-gradient">Attorneys</span></h2>
+                <p class="gs-reveal text-muted text-lg max-w-2xl mx-auto">Experienced. Dedicated. Relentless. Our legal team brings passion and expertise to every case.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="attorney-card group cursor-pointer gs-reveal"><div class="relative rounded-xl overflow-hidden mb-5"><img src="https://picsum.photos/seed/distinguished-lawyer-man/400/520.jpg" alt="Jonathan Aldridge" class="attorney-img w-full h-72 object-cover transition-transform duration-500"><div class="attorney-overlay absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent opacity-0 transition-opacity duration-300 flex items-end p-5"><div class="flex gap-3"><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:linkedin"></span></a><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:mail"></span></a></div></div><div class="absolute bottom-0 left-0 right-0 h-1 bg-gold transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div></div><h3 class="attorney-name font-display text-lg font-bold text-ink transition-colors duration-300">Jonathan Aldridge</h3><p class="text-gold text-sm font-medium">Founding Partner</p><p class="text-muted text-xs mt-1">Corporate Law · M&A</p></div>
+                <div class="attorney-card group cursor-pointer gs-reveal"><div class="relative rounded-xl overflow-hidden mb-5"><img src="https://picsum.photos/seed/senior-female-attorney/400/520.jpg" alt="Victoria Sterling" class="attorney-img w-full h-72 object-cover transition-transform duration-500"><div class="attorney-overlay absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent opacity-0 transition-opacity duration-300 flex items-end p-5"><div class="flex gap-3"><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:linkedin"></span></a><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:mail"></span></a></div></div><div class="absolute bottom-0 left-0 right-0 h-1 bg-gold transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div></div><h3 class="attorney-name font-display text-lg font-bold text-ink transition-colors duration-300">Victoria Sterling</h3><p class="text-gold text-sm font-medium">Founding Partner</p><p class="text-muted text-xs mt-1">Criminal Defense · Appeals</p></div>
+                <div class="attorney-card group cursor-pointer gs-reveal"><div class="relative rounded-xl overflow-hidden mb-5"><img src="https://picsum.photos/seed/young-male-lawyer/400/520.jpg" alt="Marcus Chen" class="attorney-img w-full h-72 object-cover transition-transform duration-500"><div class="attorney-overlay absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent opacity-0 transition-opacity duration-300 flex items-end p-5"><div class="flex gap-3"><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:linkedin"></span></a><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:mail"></span></a></div></div><div class="absolute bottom-0 left-0 right-0 h-1 bg-gold transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div></div><h3 class="attorney-name font-display text-lg font-bold text-ink transition-colors duration-300">Marcus Chen</h3><p class="text-gold text-sm font-medium">Senior Associate</p><p class="text-muted text-xs mt-1">Personal Injury · Litigation</p></div>
+                <div class="attorney-card group cursor-pointer gs-reveal"><div class="relative rounded-xl overflow-hidden mb-5"><img src="https://picsum.photos/seed/female-lawyer-portrait/400/520.jpg" alt="Sarah Reeves" class="attorney-img w-full h-72 object-cover transition-transform duration-500"><div class="attorney-overlay absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent opacity-0 transition-opacity duration-300 flex items-end p-5"><div class="flex gap-3"><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:linkedin"></span></a><a href="#" class="w-9 h-9 rounded-full bg-ivory/20 hover:bg-gold flex items-center justify-center transition-colors backdrop-blur-sm"><span class="iconify text-ivory text-sm" data-icon="lucide:mail"></span></a></div></div><div class="absolute bottom-0 left-0 right-0 h-1 bg-gold transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div></div><h3 class="attorney-name font-display text-lg font-bold text-ink transition-colors duration-300">Sarah Reeves</h3><p class="text-gold text-sm font-medium">Senior Associate</p><p class="text-muted text-xs mt-1">Family Law · Mediation</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== RESULTS / STATS ========== -->
+    <section id="results" class="py-24 lg:py-32 bg-navy relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-gold/[.03] rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-0 left-0 w-80 h-80 bg-gold/[.02] rounded-full blur-[100px]"></div>
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <div class="text-center mb-16">
+                <div class="gs-reveal"><span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-4"><span class="w-8 h-px bg-gold"></span> Our Track Record <span class="w-8 h-px bg-gold"></span></span></div>
+                <h2 class="gs-reveal font-display text-4xl lg:text-5xl font-bold tracking-tight text-ivory mb-4">Results That <span class="text-gold-gradient">Speak</span></h2>
+                <p class="gs-reveal text-ivory/50 text-lg max-w-2xl mx-auto">Numbers don't lie. Our record of success has earned the trust of thousands of clients.</p>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                <div class="gs-reveal text-center p-6"><div class="counter-value text-gold font-display text-4xl sm:text-5xl lg:text-6xl font-bold" data-target="2500">0</div><div class="text-gold/40 text-xs tracking-wider uppercase mt-1">+</div><div class="w-8 h-px bg-ivory/10 mx-auto my-3"></div><div class="text-ivory/50 text-sm">Cases Won</div></div>
+                <div class="gs-reveal text-center p-6"><div class="counter-value text-gold font-display text-4xl sm:text-5xl lg:text-6xl font-bold" data-target="37">0</div><div class="text-gold/40 text-xs tracking-wider uppercase mt-1">Years</div><div class="w-8 h-px bg-ivory/10 mx-auto my-3"></div><div class="text-ivory/50 text-sm">Of Experience</div></div>
+                <div class="gs-reveal text-center p-6"><div class="counter-value text-gold font-display text-4xl sm:text-5xl lg:text-6xl font-bold" data-target="24">0</div><div class="text-gold/40 text-xs tracking-wider uppercase mt-1">Attorneys</div><div class="w-8 h-px bg-ivory/10 mx-auto my-3"></div><div class="text-ivory/50 text-sm">On Our Team</div></div>
+                <div class="gs-reveal text-center p-6"><div class="counter-value text-gold font-display text-4xl sm:text-5xl lg:text-6xl font-bold" data-target="98">0</div><div class="text-gold/40 text-xs tracking-wider uppercase mt-1">%</div><div class="w-8 h-px bg-ivory/10 mx-auto my-3"></div><div class="text-ivory/50 text-sm">Client Satisfaction</div></div>
+            </div>
+            <h3 class="gs-reveal font-display text-2xl font-bold text-center text-ivory mb-8">Notable <span class="text-gold">Verdicts</span></h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="gs-reveal bg-ivory/[.03] border border-ivory/10 rounded-xl p-8 text-center hover:border-gold/30 transition-all duration-300"><div class="text-gold font-display text-3xl sm:text-4xl font-bold mb-2">$4.2M</div><div class="w-10 h-px bg-gold/30 mx-auto my-3"></div><div class="text-ivory/70 text-sm font-medium">Personal Injury Settlement</div><div class="text-ivory/30 text-xs mt-2">Medical malpractice · 2023</div></div>
+                <div class="gs-reveal bg-ivory/[.03] border border-ivory/10 rounded-xl p-8 text-center hover:border-gold/30 transition-all duration-300"><div class="text-gold font-display text-3xl sm:text-4xl font-bold mb-2">$12.8M</div><div class="w-10 h-px bg-gold/30 mx-auto my-3"></div><div class="text-ivory/70 text-sm font-medium">Corporate Dispute Resolution</div><div class="text-ivory/30 text-xs mt-2">Breach of contract · 2023</div></div>
+                <div class="gs-reveal bg-ivory/[.03] border border-ivory/10 rounded-xl p-8 text-center hover:border-gold/30 transition-all duration-300"><div class="text-gold font-display text-3xl sm:text-4xl font-bold mb-2">Not Guilty</div><div class="w-10 h-px bg-gold/30 mx-auto my-3"></div><div class="text-ivory/70 text-sm font-medium">Federal Criminal Defense</div><div class="text-ivory/30 text-xs mt-2">White collar · 2024</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== TESTIMONIALS ========== -->
+    <section id="testimonials" class="py-24 lg:py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <div class="gs-reveal"><span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-4"><span class="w-8 h-px bg-gold"></span> Client Voices <span class="w-8 h-px bg-gold"></span></span></div>
+                <h2 class="gs-reveal font-display text-4xl lg:text-5xl font-bold tracking-tight">What Our Clients <span class="text-gold-gradient">Say</span></h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="gs-reveal bg-white border border-sand rounded-2xl p-8 relative hover:shadow-xl hover:shadow-ink/[.04] transition-all duration-300"><div class="absolute top-6 right-6"><span class="iconify text-gold/15 text-5xl" data-icon="lucide:quote"></span></div><div class="flex items-center gap-1 mb-5"><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span></div><p class="text-ink/70 leading-relaxed mb-6 relative z-10 text-[15px]">"Aldridge & Sterling turned what seemed like an impossible situation into a complete victory. Their strategic thinking and relentless dedication saved my business and my family's future."</p><div class="flex items-center gap-3 pt-4 border-t border-sand"><div class="w-10 h-10 rounded-full bg-navy flex items-center justify-center text-gold font-display font-bold text-sm">RK</div><div><div class="font-semibold text-ink text-sm">Robert Kingston</div><div class="text-muted text-xs">CEO, Kingston Enterprises</div></div></div></div>
+                <div class="gs-reveal bg-navy border border-ivory/10 rounded-2xl p-8 relative hover:shadow-xl hover:shadow-navy/20 transition-all duration-300 md:-mt-4 md:mb-4"><div class="absolute top-6 right-6"><span class="iconify text-gold/15 text-5xl" data-icon="lucide:quote"></span></div><div class="flex items-center gap-1 mb-5"><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span></div><p class="text-ivory/80 leading-relaxed mb-6 relative z-10 text-[15px] font-display italic">"When I was wrongfully accused, Victoria Sterling stood between me and disaster. Her courtroom presence is extraordinary — calm, brilliant, and absolutely devastating to the opposition."</p><div class="flex items-center gap-3 pt-4 border-t border-ivory/10"><div class="w-10 h-10 rounded-full bg-gold flex items-center justify-center text-navy font-display font-bold text-sm">DM</div><div><div class="font-semibold text-ivory text-sm">Dr. Diana Mitchell</div><div class="text-ivory/40 text-xs">Criminal Defense Client</div></div></div></div>
+                <div class="gs-reveal bg-white border border-sand rounded-2xl p-8 relative hover:shadow-xl hover:shadow-ink/[.04] transition-all duration-300"><div class="absolute top-6 right-6"><span class="iconify text-gold/15 text-5xl" data-icon="lucide:quote"></span></div><div class="flex items-center gap-1 mb-5"><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span><span class="iconify text-gold text-sm" data-icon="lucide:star"></span></div><p class="text-ink/70 leading-relaxed mb-6 relative z-10 text-[15px]">"The family law team handled my custody case with incredible empathy and professionalism. They fought for my children as if they were their own. I'll be forever grateful."</p><div class="flex items-center gap-3 pt-4 border-t border-sand"><div class="w-10 h-10 rounded-full bg-navy flex items-center justify-center text-gold font-display font-bold text-sm">JT</div><div><div class="font-semibold text-ink text-sm">James Torres</div><div class="text-muted text-xs">Family Law Client</div></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-6 py-4"><div class="elegant-divider text-gold/40 text-xs tracking-[.3em] uppercase">Aldridge & Sterling</div></div>
+
+    <!-- ========== CONTACT ========== -->
+    <section id="contact" class="py-24 lg:py-32 bg-stone relative">
+        <div class="absolute top-0 left-0 w-full h-20 bg-ivory" style="clip-path:polygon(0 0,100% 0,100% 40%,0 100%)"></div>
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 lg:gap-20">
+                <div>
+                    <div class="gs-reveal"><span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-4"><span class="w-8 h-px bg-gold"></span> Get In Touch</span></div>
+                    <h2 class="gs-reveal font-display text-4xl lg:text-5xl font-bold tracking-tight mb-6">Your Consultation <span class="text-gold-gradient">Awaits</span></h2>
+                    <div class="gs-reveal w-16 h-1 bg-gold rounded-full mb-8"></div>
+                    <p class="gs-reveal text-muted text-lg leading-relaxed mb-10">Take the first step toward resolving your legal matter. Our team is ready to listen, advise, and fight for you.</p>
+                    <div class="space-y-6">
+                        <div class="gs-reveal flex items-start gap-4 group"><div class="w-12 h-12 rounded-xl bg-white border border-sand flex items-center justify-center shrink-0 group-hover:border-gold/50 group-hover:bg-gold/5 transition-all duration-300"><span class="iconify text-gold text-xl" data-icon="lucide:map-pin"></span></div><div><div class="font-semibold text-ink text-sm">Office Address</div><div class="text-muted text-sm">1200 Sterling Tower, 5th Avenue<br>New York, NY 10001</div></div></div>
+                        <div class="gs-reveal flex items-start gap-4 group"><div class="w-12 h-12 rounded-xl bg-white border border-sand flex items-center justify-center shrink-0 group-hover:border-gold/50 group-hover:bg-gold/5 transition-all duration-300"><span class="iconify text-gold text-xl" data-icon="lucide:phone"></span></div><div><div class="font-semibold text-ink text-sm">Phone</div><a href="tel:+18005551234" class="text-muted text-sm hover:text-gold transition-colors">(800) 555-1234</a></div></div>
+                        <div class="gs-reveal flex items-start gap-4 group"><div class="w-12 h-12 rounded-xl bg-white border border-sand flex items-center justify-center shrink-0 group-hover:border-gold/50 group-hover:bg-gold/5 transition-all duration-300"><span class="iconify text-gold text-xl" data-icon="lucide:mail"></span></div><div><div class="font-semibold text-ink text-sm">Email</div><a href="mailto:info@aldridgesterling.com" class="text-muted text-sm hover:text-gold transition-colors">info@aldridgesterling.com</a></div></div>
+                        <div class="gs-reveal flex items-start gap-4 group"><div class="w-12 h-12 rounded-xl bg-white border border-sand flex items-center justify-center shrink-0 group-hover:border-gold/50 group-hover:bg-gold/5 transition-all duration-300"><span class="iconify text-gold text-xl" data-icon="lucide:clock"></span></div><div><div class="font-semibold text-ink text-sm">Office Hours</div><div class="text-muted text-sm">Mon–Fri: 8:00 AM – 6:00 PM<br>Sat: By appointment</div></div></div>
+                    </div>
+                </div>
+                <div class="gs-reveal">
+                    <form id="contact-form" class="bg-white border border-sand rounded-2xl p-8 lg:p-10 shadow-lg shadow-ink/[.02]">
+                        <h3 class="font-display text-2xl font-bold text-ink mb-2">Request a Free Consultation</h3>
+                        <p class="text-muted text-sm mb-8">All fields marked * are required</p>
+                        <div class="grid md:grid-cols-2 gap-5 mb-5">
+                            <div><label class="block text-[11px] font-semibold text-ink mb-2 tracking-wider uppercase">First Name *</label><input type="text" name="firstName" required class="w-full bg-ivory border border-sand rounded-lg px-4 py-3 text-sm text-ink placeholder-muted/40 transition-all duration-200" placeholder="John"></div>
+                            <div><label class="block text-[11px] font-semibold text-ink mb-2 tracking-wider uppercase">Last Name *</label><input type="text" name="lastName" required class="w-full bg-ivory border border-sand rounded-lg px-4 py-3 text-sm text-ink placeholder-muted/40 transition-all duration-200" placeholder="Doe"></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-5 mb-5">
+                            <div><label class="block text-[11px] font-semibold text-ink mb-2 tracking-wider uppercase">Email *</label><input type="email" name="email" required class="w-full bg-ivory border border-sand rounded-lg px-4 py-3 text-sm text-ink placeholder-muted/40 transition-all duration-200" placeholder="john@example.com"></div>
+                            <div><label class="block text-[11px] font-semibold text-ink mb-2 tracking-wider uppercase">Phone</label><input type="tel" name="phone" class="w-full bg-ivory border border-sand rounded-lg px-4 py-3 text-sm text-ink placeholder-muted/40 transition-all duration-200" placeholder="(555) 000-0000"></div>
+                        </div>
+                        <div class="mb-5"><label class="block text-[11px] font-semibold text-ink mb-2 tracking-wider uppercase">Practice Area</label><select name="practice" class="w-full bg-ivory border border-sand rounded-lg px-4 py-3 text-sm text-ink appearance-none transition-all duration-200 cursor-pointer"><option value="">Select a practice area</option><option value="corporate">Corporate Law</option><option value="criminal">Criminal Defense</option><option value="family">Family Law</option><option value="realestate">Real Estate</option><option value="injury">Personal Injury</option><option value="immigration">Immigration Law</option><option value="other">Other</option></select></div>
+                        <div class="mb-6"><label class="block text-[11px] font-semibold text-ink mb-2 tracking-wider uppercase">Tell Us About Your Case *</label><textarea name="message" rows="4" required class="w-full bg-ivory border border-sand rounded-lg px-4 py-3 text-sm text-ink placeholder-muted/40 transition-all duration-200 resize-none" placeholder="Briefly describe your legal matter..."></textarea></div>
+                        <button type="submit" class="btn-shine w-full bg-navy hover:bg-ink text-ivory font-semibold px-8 py-4 rounded-lg text-sm transition-all duration-200 hover:shadow-lg hover:shadow-navy/10 inline-flex items-center justify-center gap-2">Submit Request <span class="iconify text-gold" data-icon="lucide:send"></span></button>
+                        <div class="flex items-center justify-center gap-2 mt-4 text-muted text-xs"><span class="iconify text-gold/60" data-icon="lucide:lock"></span> Your information is confidential and secure.</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== CTA BANNER ========== -->
+    <section class="bg-navy py-20 relative overflow-hidden">
+        <div class="absolute inset-0"><img src="https://picsum.photos/seed/courthouse-golden-hour/1920/600.jpg" alt="" class="w-full h-full object-cover opacity-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-navy via-navy/95 to-navy/80"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative">
+            <div class="gs-reveal"><span class="inline-flex items-center gap-2 text-gold text-[11px] font-semibold tracking-[.25em] uppercase mb-6"><span class="w-8 h-px bg-gold"></span> Don't Wait <span class="w-8 h-px bg-gold"></span></span></div>
+            <h2 class="gs-reveal font-display text-3xl lg:text-5xl font-bold tracking-tight text-ivory mb-6">Justice Delayed Is Justice <span class="text-gold-gradient">Denied</span></h2>
+            <p class="gs-reveal text-ivory/50 text-lg max-w-2xl mx-auto mb-10">Every moment counts in legal matters. Protect your rights today with a free, confidential consultation.</p>
+            <div class="gs-reveal flex flex-wrap items-center justify-center gap-4">
+                <a href="#contact" class="btn-shine bg-gold hover:bg-gold-light text-navy font-semibold px-8 py-4 rounded-lg text-sm transition-all duration-200 hover:shadow-lg hover:shadow-gold/20 inline-flex items-center gap-2">Schedule Now <span class="iconify" data-icon="lucide:arrow-right"></span></a>
+                <a href="tel:+18005551234" class="border-2 border-ivory/15 hover:border-gold/50 text-ivory font-semibold px-8 py-4 rounded-lg text-sm transition-all duration-200 inline-flex items-center gap-2"><span class="iconify text-gold" data-icon="lucide:phone"></span> (800) 555-1234</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="bg-ink pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="lg:col-span-1">
+                    <a href="#" class="flex items-center gap-2.5 mb-5"><div class="w-10 h-10 rounded bg-navy flex items-center justify-center"><span class="iconify text-gold text-lg" data-icon="lucide:scale"></span></div><div class="leading-none"><span class="font-display text-lg font-bold text-ivory">Aldridge</span><span class="font-display text-lg font-bold text-gold">&</span><span class="font-display text-lg font-bold text-ivory">Sterling</span></div></a>
+                    <p class="text-ivory/30 text-sm leading-relaxed mb-5">Uncompromising legal representation since 1987. Your rights. Your future. Our mission.</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-9 h-9 rounded-lg bg-ivory/[.04] hover:bg-gold flex items-center justify-center transition-all duration-200"><span class="iconify text-ivory/60 text-sm" data-icon="lucide:linkedin"></span></a>
+                        <a href="#" class="w-9 h-9 rounded-lg bg-ivory/[.04] hover:bg-gold flex items-center justify-center transition-all duration-200"><span class="iconify text-ivory/60 text-sm" data-icon="lucide:twitter"></span></a>
+                        <a href="#" class="w-9 h-9 rounded-lg bg-ivory/[.04] hover:bg-gold flex items-center justify-center transition-all duration-200"><span class="iconify text-ivory/60 text-sm" data-icon="lucide:facebook"></span></a>
+                    </div>
+                </div>
+                <div><h4 class="font-display font-bold text-ivory text-sm mb-5 tracking-wide">Practice Areas</h4><ul class="space-y-2.5"><li><a href="#practice" class="text-ivory/30 hover:text-gold text-sm transition-colors">Corporate Law</a></li><li><a href="#practice" class="text-ivory/30 hover:text-gold text-sm transition-colors">Criminal Defense</a></li><li><a href="#practice" class="text-ivory/30 hover:text-gold text-sm transition-colors">Family Law</a></li><li><a href="#practice" class="text-ivory/30 hover:text-gold text-sm transition-colors">Real Estate</a></li><li><a href="#practice" class="text-ivory/30 hover:text-gold text-sm transition-colors">Personal Injury</a></li><li><a href="#practice" class="text-ivory/30 hover:text-gold text-sm transition-colors">Immigration</a></li></ul></div>
+                <div><h4 class="font-display font-bold text-ivory text-sm mb-5 tracking-wide">The Firm</h4><ul class="space-y-2.5"><li><a href="#about" class="text-ivory/30 hover:text-gold text-sm transition-colors">About Us</a></li><li><a href="#attorneys" class="text-ivory/30 hover:text-gold text-sm transition-colors">Our Attorneys</a></li><li><a href="#results" class="text-ivory/30 hover:text-gold text-sm transition-colors">Results</a></li><li><a href="#" class="text-ivory/30 hover:text-gold text-sm transition-colors">Careers</a></li><li><a href="#" class="text-ivory/30 hover:text-gold text-sm transition-colors">News & Insights</a></li></ul></div>
+                <div><h4 class="font-display font-bold text-ivory text-sm mb-5 tracking-wide">Contact</h4><ul class="space-y-2.5"><li class="flex items-start gap-2 text-ivory/30 text-sm"><span class="iconify text-gold/60 mt-0.5 shrink-0 text-xs" data-icon="lucide:map-pin"></span>1200 Sterling Tower, 5th Ave, NY</li><li><a href="tel:+18005551234" class="flex items-center gap-2 text-ivory/30 hover:text-gold text-sm transition-colors"><span class="iconify text-gold/60 shrink-0 text-xs" data-icon="lucide:phone"></span>(800) 555-1234</a></li><li><a href="mailto:info@aldridgesterling.com" class="flex items-center gap-2 text-ivory/30 hover:text-gold text-sm transition-colors"><span class="iconify text-gold/60 shrink-0 text-xs" data-icon="lucide:mail"></span>info@aldridgesterling.com</a></li></ul></div>
+            </div>
+            <div class="border-t border-ivory/[.06] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-ivory/20 text-xs">© 2024 Aldridge & Sterling LLP. All rights reserved. Attorney Advertising.</p>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="text-ivory/20 hover:text-gold text-xs transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-ivory/20 hover:text-gold text-xs transition-colors">Terms of Service</a>
+                    <a href="#" class="text-ivory/20 hover:text-gold text-xs transition-colors">Disclaimer</a>
+                </div>
+            </div>
+            <div class="border-t border-ivory/[.04] mt-6 pt-6 flex items-center justify-center gap-3">
+                <span class="w-6 h-px bg-gold/20"></span>
+                <a href="https://dw33py.netlify.app" target="_blank" rel="noopener noreferrer" class="dw33py-sig group inline-flex items-center gap-2 text-ivory/15 hover:text-gold/60 transition-all duration-500">
+                    <span class="iconify text-xs opacity-50 group-hover:opacity-100 transition-opacity" data-icon="lucide:code-2"></span>
+                    <span class="text-[10px] tracking-[.25em] uppercase font-medium">Imagined & engineered by</span>
+                    <span class="font-display text-xs font-bold tracking-wider">DW33pY</span>
+                </a>
+                <span class="w-6 h-px bg-gold/20"></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== BACK TO TOP ========== -->
+    <button id="back-to-top" class="back-to-top fixed bottom-8 right-8 z-30 w-12 h-12 rounded-full bg-navy hover:bg-ink text-ivory flex items-center justify-center shadow-lg shadow-navy/20 transition-all duration-300 hover:shadow-gold/20" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">
+        <span class="iconify text-gold" data-icon="lucide:chevron-up"></span>
+    </button>
+
+    <!-- ========== TOAST ========== -->
+    <div id="toast" class="toast fixed bottom-6 left-6 right-6 sm:left-auto sm:right-6 sm:max-w-sm z-[60] bg-white border border-sand rounded-xl p-5 shadow-xl">
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center shrink-0"><span class="iconify text-emerald-500" data-icon="lucide:check"></span></div>
+            <div><div class="font-semibold text-ink text-sm">Request Submitted</div><div class="text-muted text-xs mt-0.5">We'll be in touch within 24 hours.</div></div>
+            <button onclick="hideToast()" class="text-muted hover:text-ink shrink-0 ml-2"><span class="iconify text-sm" data-icon="lucide:x"></span></button>
+        </div>
+    </div>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+    const loader = document.getElementById('loader');
+    const navbar = document.getElementById('navbar');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuBtn = document.getElementById('menu-btn');
+    let menuOpen = false;
+
+    // ——— SCROLL LOCK (class-based — bulletproof) ———
+    function lockScroll() {
+        document.documentElement.classList.add('scroll-locked');
+    }
+    function unlockScroll() {
+        document.documentElement.classList.remove('scroll-locked');
+    }
+    // Already locked via <html class="scroll-locked">
+
+    // ——— LOADER ———
+    window.addEventListener('load', () => {
+        const loaderTl = gsap.timeline({
+            onComplete: () => {
+                setTimeout(() => {
+                    loader.classList.add('fade-out');
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        unlockScroll(); // ← NOW WORKS because class is removed
+                        initHeroAnimations();
+                        initScrollAnimations();
+                        initCounters();
+                    }, 500);
+                }, 300);
+            }
+        });
+        loaderTl.to('.loader-logo', { opacity:1, y:0, duration:0.6, ease:'power3.out' })
+                .to('.loader-line', { width:'128px', duration:0.8, ease:'power2.inOut' }, '-=0.2')
+                .to('.loader-text', { opacity:1, duration:0.4 }, '-=0.3')
+                .to({}, { duration:0.6 });
+    });
+
+    // ——— HERO ANIMATIONS ———
+    function initHeroAnimations() {
+        const tl = gsap.timeline({ defaults:{ ease:'power3.out' } });
+        tl.to('.hero-label', { opacity:1, y:0, duration:0.6 })
+          .to('.hero-t1', { opacity:1, y:0, duration:0.8 }, '-=0.3')
+          .to('.hero-t2', { opacity:1, y:0, duration:0.8 }, '-=0.5')
+          .to('.hero-t3', { opacity:1, y:0, duration:0.8 }, '-=0.5')
+          .to('.hero-t4', { opacity:1, y:0, duration:0.8 }, '-=0.5')
+          .to('.hero-line', { width:'80px', duration:0.8, ease:'power2.out' }, '-=0.4')
+          .to('.hero-desc', { opacity:1, y:0, duration:0.7 }, '-=0.5')
+          .to('.hero-cta', { opacity:1, y:0, duration:0.7 }, '-=0.4')
+          .to('.hero-badges', { opacity:1, y:0, duration:0.6 }, '-=0.3')
+          .to('.hero-img', { opacity:1, x:0, duration:1 }, '-=0.8')
+          .to('.hero-accent-line', { opacity:1, duration:0.5 }, '-=0.6')
+          .to('.hero-corner', { opacity:1, duration:0.5 }, '-=0.5')
+          .to('.hero-scroll-indicator', { opacity:0.6, duration:0.8 }, '-=0.3');
+    }
+
+    // ——— SCROLL ANIMATIONS ———
+    function initScrollAnimations() {
+        gsap.registerPlugin(ScrollTrigger);
+
+        document.querySelectorAll('.gs-reveal').forEach((el, i) => {
+            gsap.from(el, {
+                scrollTrigger: { trigger:el, start:'top 88%', toggleActions:'play none none none' },
+                opacity:0, y:35, duration:0.7, delay:(i%4)*0.08, ease:'power3.out'
+            });
+        });
+
+        // Nav scroll effect
+        ScrollTrigger.create({
+            start: 'top -80',
+            onUpdate: () => {
+                if (window.scrollY > 80) navbar.classList.add('nav-scrolled');
+                else navbar.classList.remove('nav-scrolled');
+            }
+        });
+
+        // Side nav dots
+        const sections = ['hero','practice','about','attorneys','results','testimonials','contact'];
+        const sideDots = document.querySelectorAll('.side-dot');
+
+        sections.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            ScrollTrigger.create({
+                trigger: el, start:'top center', end:'bottom center',
+                onEnter: () => updateDots(id), onEnterBack: () => updateDots(id),
+            });
+        });
+
+        function updateDots(activeId) {
+            sideDots.forEach(dot => {
+                const s = dot.getAttribute('data-section');
+                if (s === activeId) { dot.style.height='32px'; dot.style.width='6px'; dot.style.background='#C4A265'; }
+                else { dot.style.height='6px'; dot.style.width='6px'; dot.style.background='#E5E0D5'; }
+            });
+        }
+
+        sideDots.forEach(dot => {
+            dot.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById(dot.getAttribute('data-section'))?.scrollIntoView({ behavior:'smooth', block:'start' });
+            });
+        });
+
+        // Back to top
+        const btt = document.getElementById('back-to-top');
+        ScrollTrigger.create({
+            start: 'top -400',
+            onEnter: () => btt.classList.add('visible'),
+            onLeaveBack: () => btt.classList.remove('visible'),
+        });
+
+        // Parallax
+        window.addEventListener('scroll', () => {
+            const img = document.querySelector('.hero-img img');
+            if (img && window.innerWidth > 1024) img.style.transform = `translateY(${window.scrollY * 0.03}px)`;
+        }, { passive:true });
+    }
+
+    // ——— COUNTER ———
+    function initCounters() {
+        const counters = document.querySelectorAll('.counter-value');
+        let animated = false;
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !animated) {
+                    animated = true;
+                    animateCounters();
+                    observer.disconnect();
+                }
+            });
+        }, { threshold: 0.2 });
+        const resultsSection = document.getElementById('results');
+        if (resultsSection) observer.observe(resultsSection);
+    }
+
+    function animateCounters() {
+        document.querySelectorAll('.counter-value').forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            if (!target || counter.dataset.animated) return;
+            const duration = 2000;
+            const startTime = performance.now();
+            function update(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                counter.textContent = Math.floor(eased * target).toLocaleString();
+                if (progress < 1) requestAnimationFrame(update);
+                else { counter.textContent = target.toLocaleString(); counter.dataset.animated = '1'; }
+            }
+            requestAnimationFrame(update);
+        });
+    }
+
+    // ——— MOBILE MENU ———
+    function toggleMenu() {
+        menuOpen = !menuOpen;
+        menuBtn.classList.toggle('active', menuOpen);
+        mobileMenu.classList.toggle('open', menuOpen);
+        if (menuOpen) {
+            lockScroll();
+            navbar.classList.remove('nav-scrolled');
+        } else {
+            setTimeout(unlockScroll, 400);
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menuOpen) toggleMenu();
+    });
+
+    // ——— CONTACT FORM ———
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = this.querySelector('button[type="submit"]');
+        const origHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="iconify animate-spin text-gold" data-icon="lucide:loader-2"></span> Sending...';
+        btn.disabled = true;
+        setTimeout(() => { showToast(); this.reset(); btn.innerHTML = origHTML; btn.disabled = false; }, 1200);
+    });
+
+    // ——— TOAST ———
+    function showToast() { document.getElementById('toast').classList.add('show'); setTimeout(hideToast, 5000); }
+    function hideToast() { document.getElementById('toast').classList.remove('show'); }
+    </script>
+</body>
+</html>
